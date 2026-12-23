@@ -17,3 +17,11 @@
 @media(max-width:600px){.library-announcement{right:10px;bottom:10px;width:min(300px,calc(100vw - 20px));padding:14px 30px 14px 13px}}
 
 .update-announcement{z-index:36}.announcement-download .label{display:inline!important}.announcement-download .symbol{width:14px;height:14px}
+
+
+/* White library icons were invisible on the light theme: give artwork a mid-tone tile that shows both white and black icons. */
+[data-theme="light"] .icon-card:not([data-action^="active:"]) img,[data-theme="light"] .quick-grid .icon-card img{background:#77718f;border-radius:9px;padding:5px;box-sizing:content-box;margin:-3px 0}
+@media(max-width:700px){.preview-actions .btn,.viewport-controls .btn,.center-toolbar .btn,.collection-header .btn{min-height:40px;min-width:40px;justify-content:center}.icon-card span{font-size:11px}.library-grid .favorite{width:32px;height:32px}}
+@media(max-width:350px){.brand small,.brand b{display:none}.brand{min-width:34px}}
+@media(max-width:700px){.collection{height:156px}}
+@media(hover:none){.icon-card .favorite{opacity:1}}
