@@ -10,13 +10,13 @@ const TOPICS = [['Popular', ''], ['Food', 'food'], ['Money', 'money'], ['Travel'
 let ink = '#14181a';
 const paint = (svg) => dataUrl(isColourful(svg) ? svg : svg.replace(/^<svg([^>]*?) color="[^"]*"/, `<svg$1 color="${ink}"`).replace(/#fff(?:fff)?\b/gi, ink));
 export function Cell({ id, chunk, on, onPick, fav }) {
-  const [svg, setSvg] = useState(peek(id)), [bad, setBad] = useState(false), ref = useRef();
+  const [svg, setSvg] = useState(peek(id)), [bad, setBad] = useState(false), [tries, setTries] = useState(0), ref = useRef();
   useEffect(() => {
-    if (peek(id)) { setSvg(peek(id)); return; } setSvg(null); setBad(false); let alive = true;
-    const io = new IntersectionObserver((e) => { if (!e[0].isIntersecting) return; io.disconnect(); drawing(id, chunk).then((s) => alive && setSvg(s)).catch(() => alive && setBad(true)); }, { rootMargin: '300px' });
-    io.observe(ref.current); return () => { alive = false; io.disconnect(); };
-  }, [id]);
-  return <div class="cell" ref={ref} data-id={id}><button type="button" class="pick" aria-pressed={on} aria-label={title(id)} title={`${title(id)}, ${lib.byId[id.split(':')[0]]?.name || id.split(':')[0]}`} onClick={() => onPick(id, chunk)}>{svg ? <img src={paint(svg)} alt="" draggable={false} /> : bad ? <Icon n="alert" /> : <i class="wait" />}</button>
+    if (peek(id)) { setSvg(peek(id)); return; } setSvg(null); let later; setBad(false); let alive = true;
+    const io = new IntersectionObserver((e) => { if (!e[0].isIntersecting) return; io.disconnect(); drawing(id, chunk).then((s) => alive && setSvg(s)).catch(() => { if (!alive) return; setBad(true); if (tries < 4) later = setTimeout(() => setTries(tries + 1), 2500 * (tries + 1)); }); }, { rootMargin: '300px' });
+    io.observe(ref.current); return () => { alive = false; clearTimeout(later); io.disconnect(); };
+  }, [id, tries]);
+  return <div class="cell" ref={ref} data-id={id}><button type="button" class="pick" aria-pressed={on} aria-label={bad ? `Load ${title(id)} again` : title(id)} title={`${title(id)}, ${lib.byId[id.split(':')[0]]?.name || id.split(':')[0]}`} onClick={() => (bad ? setTries(tries + 1) : onPick(id, chunk))}>{svg ? <img src={paint(svg)} alt="" draggable={false} /> : bad ? <Icon n="alert" /> : <i class="wait" />}</button>
     {fav != null && <button type="button" class="fav" aria-pressed={fav} aria-label={`Favourite ${title(id)}`} onClick={() => favourite(id)}><Icon n="heart" s={16} /></button>}</div>;
 }
 let keep = { q: '', topic: '', kind: '', set: '', shelf: 'browse' }; // survives closing the panel

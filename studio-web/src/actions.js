@@ -40,7 +40,7 @@ export const resetStyle = () => { style((o) => ({ ...START, ...Object.fromEntrie
 
 export const chosen = () => (S.selected.size ? S.items.filter((i) => S.selected.has(i.id)) : [item()].filter(Boolean));
 export function remove() { const ids = new Set(chosen().map((i) => i.id)); if (!ids.size) return; change((l) => l.filter((i) => !ids.has(i.id))); if (!S.items.length) goHome(); say(ids.size > 1 ? `${ids.size} icons removed` : 'Icon removed', ['Undo', () => { undo(); goEdit(); }]); }
-export function duplicate() { const list = chosen().slice(0, 200 - S.items.length); if (!list.length) return; change((l) => { const out = [...l]; for (const it of list) { const n = uniqueNames([it.name + ' copy'], out.map((i) => i.name))[0]; out.push({ ...it, id: uid(), name: n, originalName: n }); } return out; }); set({ active: S.items.length - 1 }); }
+export function duplicate() { const list = chosen().slice(0, 200 - S.items.length); if (!list.length) return; change((l) => { const out = [...l]; for (const it of list) { const n = uniqueNames([it.name], out.map((i) => i.name))[0]; out.push({ ...it, id: uid(), name: n, originalName: n }); } return out; }); set({ active: S.items.length - 1 }); }
 export function styleSelected() { const it = item(); if (!it || !S.selected.size) return; each((o) => applyLook(o.style, forIcon(lookOf(it.style), colourful(o) && it.style.iconColorMode !== 'original' && !colourful(it)))); say(`Look copied to ${S.selected.size} icons`, ['Undo', undo]); }
 export function saveLook(name) { const it = item(); if (!it) return; setLooks([...S.looks, newLook(name, it.style)]); say(`"${safeName(name)}" saved to your looks`); }
 
