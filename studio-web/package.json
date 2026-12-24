@@ -1,0 +1,8 @@
+{
+  "name": "icon-studio-web",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs", "art": "python tools/art.py" },
+  "dependencies": { "@fontsource-variable/familjen-grotesk": "^5", "fflate": "^0.8.2", "preact": "^10" },
+  "devDependencies": { "esbuild": "^0.25" }
+}
