@@ -1,6 +1,6 @@
 // What the buttons, menus, search box and keys do. Everything goes through here once.
 import { S, set, say, style, change, patch, item, add, undo, redo, pref, make, readProject, setLooks, newLook, plain, uid, begin, live, end, save as persist } from './store.js';
-import { applyLook, clean, defaults, safeName, uniqueNames, lookOf } from './style.js';
+import { applyLook, clean, defaults, safeName, uniqueNames, lookOf, slug } from './style.js';
 import { sanitize, isColourful, isLine } from './svg.js';
 import { ink, inkNow, fit, image, canvas } from './measure.js';
 import { shuffle, forIcon, LOOKS } from './looks.js';
@@ -13,7 +13,7 @@ export const START = clean({ ...LOOKS[0].style });
 const LINE_START = (svg) => (isLine(svg) ? 0.6 : 0.56);
 export async function useIcon(id, chunk, how = S.tap) {
   try {
-    const svg = await drawing(id, chunk), k = await ink({ svg, style: {} }), cur = item(), name = title(id).replace(/ /g, '-');
+    const svg = await drawing(id, chunk), k = await ink({ svg, style: {} }), cur = item(), name = slug(title(id));
     pref({ recent: [id, ...S.recent.filter((x) => x !== id)] });
     if (how === 'swap' && cur && S.view === 'edit') {
       let st = { ...cur.style, ...fit(k, LINE_START(svg)), removeBg: false };

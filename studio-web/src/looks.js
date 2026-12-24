@@ -10,7 +10,7 @@ export const LOOKS = [
   L('Letterpress', { bgType: 'solid', bgColor1: '#e9e4da', material: 'inset', depth: 55, enableGrain: true, grainAmount: 7, ...solid('#c2402a') }),
   L('Blueprint', { bgType: 'solid', bgColor1: '#1b4fa8', pattern: 'grid', patternStrength: 34, ...solid('#eaf2ff'), enableVignette: true }),
   L('Clay', { bgColor1: '#ffd9c7', bgColor2: '#f7a98b', bgAngle: 160, material: 'clay', depth: 80, ...solid('#e8553a') }),
-  L('Midnight brass', { bgType: 'radial', bgColor1: '#2c3a40', bgColor2: '#0c1316', material: 'metal', depth: 75, ...solid('#d9a441') }),
+  L('Brass', { bgType: 'radial', bgColor1: '#2c3a40', bgColor2: '#0c1316', material: 'metal', depth: 75, ...solid('#d9a441') }),
   L('Meadow', { bgColor1: '#b6e35b', bgColor2: '#2f9e4f', bgAngle: 165, pattern: 'horizon', patternStrength: 24, material: 'raised', depth: 50 }),
   L('Sunburst', { bgType: 'radial', bgColor1: '#ffe066', bgColor2: '#fbb01b', pattern: 'rays', patternStrength: 42, ...solid('#5a2a06'), material: 'raised', depth: 30 }),
   L('Ink', { bgType: 'solid', bgColor1: '#14181a', ...solid('#f4f3ee') }),

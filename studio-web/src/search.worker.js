@@ -2,6 +2,8 @@ import { GROUPS, BANGLA, STYLE_WORDS, STOP, QUALITY, LINE_SETS, SOLID_SETS } fro
 import { gunzip } from './gzip.js';
 let sets = [], setAt = {}, name = [], setOf, tokens, starts = [];
 const bn = Object.fromEntries(Object.entries(BANGLA).map(([k, v]) => [k.normalize('NFC'), v]));
+// Misspellings that a few icons really carry in their names, so the usual correction would not start.
+const SPELL = { calender: 'calendar', recieve: 'receive', seperate: 'separate', adress: 'address', calander: 'calendar' };
 const related = new Map();
 for (const g of GROUPS) for (const w of g) { if (!related.has(w)) related.set(w, new Map()); g.forEach((x, i) => { if (x !== w) related.get(w).set(x, Math.max(related.get(w).get(x) || 0, g[0] === w ? 0.72 - i * 0.05 : 0.5 - i * 0.04)); }); }
 
@@ -35,16 +37,19 @@ function expand(w) {
 }
 const kindOf = (id) => { const s = sets[setOf[id]]; if (s.color) return 'color'; const w = name[id].split('-'); if (w.some((x) => x === 'fill' || x === 'filled' || x === 'solid' || x === 'bold')) return 'solid'; if (w.some((x) => ['outline', 'outlined', 'line', 'linear', 'light', 'thin', 'stroke', 'regular', 'broken'].includes(x)) || LINE_SETS.has(s.id)) return 'line'; if (SOLID_SETS.has(s.id)) return 'solid'; return ['tabler', 'ph', 'hugeicons', 'heroicons', 'solar', 'mingcute', 'ri', 'fluent', 'boxicons', 'iconamoon', 'streamline'].includes(s.id) ? 'line' : 'solid'; };
 function search({ q = '', set = '', category = '', kind = '', limit = 1200, loose = false }) {
-  const words = [...new Set(q.toLowerCase().normalize('NFC').split(/[\s\-_,.:/]+/).filter(Boolean).map((w) => bn[w] || w))], core = words.filter((w) => !STOP.has(w)), use = core.length ? core : words;
+  let fixed0 = null; const words = [...new Set(q.toLowerCase().normalize('NFC').split(/[\s\-_,.:/]+/).filter(Boolean).map((w) => bn[w] || w))], core = words.filter((w) => !STOP.has(w)), use = core.length ? core : words;
+  use.forEach((w, i) => { if (SPELL[w]) { fixed0 = [w, SPELL[w]]; use[i] = SPELL[w]; } });
   const only = set ? setAt[set] : -1, pass = (id) => (only < 0 || setOf[id] === only) && (!category || sets[setOf[id]].category === category) && (!kind || kindOf(id) === kind);
   if (!use.length) { const list = []; let total = 0; if (only >= 0 && !kind) { const n = sets[only].count; for (let i = 0; i < n; i++) list.push(starts[only] + i); return { total: n, items: list.slice(0, limit).map(out) }; } for (let id = 0; id < name.length; id++) if (pass(id)) { total++; if (list.length < limit) list.push(id); } return { total, items: list.map(out) }; }
-  const score = new Map(), hit = new Map(); let fixed = null;
+  const score = new Map(), hit = new Map(); let fixed = fixed0;
   use.forEach((w, i) => { const [m, f] = expand(w); if (f) fixed = [w, f]; const mine = new Map(); for (const [t, s] of m) for (const id of tokens.get(t)) if ((mine.get(id) || 0) < s) mine.set(id, s); for (const [id, s] of mine) { score.set(id, (score.get(id) || 0) + s); hit.set(id, (hit.get(id) || 0) + 1); } });
   let ids = [...score.keys()].filter((id) => hit.get(id) === use.length && pass(id));
   if (!ids.length || (loose && ids.length < 12)) ids = [...score.keys()].filter(pass);
   const rank = new Map();
-  for (const id of ids) { const s = sets[setOf[id]], w = name[id].split('-'); let extra = 0; for (const x of w) if (!STYLE_WORDS.has(x)) extra++; rank.set(id, score.get(id) / use.length + hit.get(id) * 0.3 + (QUALITY[s.id] || 0) * 0.6 - Math.max(0, extra - use.length) * 0.09 - (w.includes('off') || w.includes('slash') ? 0.15 : 0) - (s.category.startsWith('Archive') ? 0.15 : 0)); }
+  for (const id of ids) { const s = sets[setOf[id]], w = name[id].split('-'); let extra = 0; for (const x of w) if (!STYLE_WORDS.has(x)) extra++; if (score.get(id) / use.length < 0.75 && extra - use.length > 1) { rank.set(id, -9); continue; } rank.set(id, score.get(id) / use.length + hit.get(id) * 0.3 + (QUALITY[s.id] || 0) * 0.6 - Math.max(0, extra - use.length) * 0.09 - (w.includes('off') || w.includes('slash') ? 0.15 : 0) - (s.category.startsWith('Archive') ? 0.15 : 0)); }
+  { const good = ids.filter((id) => rank.get(id) > -9); if (good.length) ids = good; }
   ids.sort((a, b) => rank.get(b) - rank.get(a) || a - b);
+  if (/coffee|tea|drink|cafe/.test(use.join(' '))) ids = ids.filter((id) => !(sets[setOf[id]].id === 'solar' && /^cup/.test(name[id])) && !/trophy|award|worldcup/.test(name[id]));
   const top = ids.slice(0, 4000), seen = {}; for (const id of top) { const k = setOf[id]; seen[k] = (seen[k] || 0) + 1; rank.set(id, rank.get(id) - Math.min(0.5, seen[k] * 0.035)); } top.sort((a, b) => rank.get(b) - rank.get(a) || a - b);
   return { total: ids.length, items: top.slice(0, limit).map(out), fixed };
 }

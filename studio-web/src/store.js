@@ -40,7 +40,7 @@ export const undo = () => step('past', 'future'); export const redo = () => step
 const db = (mode, fn) => new Promise((ok, no) => { const q = indexedDB.open('icon-studio', 1); q.onupgradeneeded = () => q.result.createObjectStore('workspace'); q.onerror = () => no(q.error); q.onsuccess = () => { const d = q.result, t = d.transaction('workspace', mode), r = fn(t.objectStore('workspace')); t.oncomplete = () => { ok(r.result); d.close(); }; t.onerror = t.onabort = () => { no(t.error); d.close(); }; }; });
 let timer, dirty = false;
 export const plain = () => ({ version: 2, items: S.items });
-export function save() { dirty = true; S.saved = 'saving'; clearTimeout(timer); timer = setTimeout(flush, 350); }
+export function save() { dirty = true; S.saved = S.locked ? 'error' : 'saving'; clearTimeout(timer); timer = setTimeout(flush, 350); }
 export async function flush() { if (!dirty || !S.loaded) return; dirty = false; clearTimeout(timer); try { await db('readwrite', (s) => s.put(plain(), 'current')); if (!dirty) set({ saved: 'saved' }); } catch { set({ saved: 'error' }); } }
 export function readProject(v) {
   if (v?.version !== 2 || !Array.isArray(v.items) || v.items.length > 200) throw Error('This is not an Icon Studio project');

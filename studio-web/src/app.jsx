@@ -6,7 +6,7 @@ import { COMMANDS, create, doShuffle, duplicate, remove, styleSelected, goHome, 
 import { ink, fit } from './measure.js';
 import { lib, loadLibrary, suggest, drawing, remember, title } from './library.js';
 import { sanitize, isColourful } from './svg.js';
-import { safeName, uniqueNames } from './style.js';
+import { safeName, uniqueNames, slug } from './style.js';
 import { LOOKS, forIcon, shuffle } from './looks.js';
 import { mix, readable, contrast } from './color.js';
 import { Library, openSearch } from './library.jsx';
@@ -31,7 +31,7 @@ function Home() {
   };
   useEffect(() => { if (!q.trim()) return; const t = setTimeout(() => run(q.trim()), 350); return () => clearTimeout(t); }, [q]);
   const again = () => { const n = round + 1; setRound(n); const st = n % 2 ? list.map((x) => shuffle(isColourful(x.svg || ''))) : order(n * 31); dress(list, st).then(setList); };
-  const take = async (x) => create({ svg: x.svg, source: x.id, name: title(x.id).replace(/ /g, '-') }, x.style, await ink({ svg: x.svg, style: {} }));
+  const take = async (x) => create({ svg: x.svg, source: x.id, name: slug(title(x.id)) }, x.style, await ink({ svg: x.svg, style: {} }));
   return <div class="home">
     <header class="top"><a class="brand" href="#home"><Mark /><b>Icon Studio</b></a><nav><Btn i="search" label="Search (Ctrl K)" onClick={() => set({ modal: 'palette' })} /><Btn i={s.theme === 'dark' ? 'sun' : 'moon'} label={s.theme === 'dark' ? 'Light appearance' : 'Dark appearance'} onClick={() => setTheme(s.theme === 'dark' ? 'light' : 'dark')} /><Btn i="settings" label="Settings and downloads" onClick={() => set({ modal: 'settings' })} /></nav></header>
     <main>
@@ -101,4 +101,4 @@ function App() {
   return <>{edit ? <Editor /> : <Home />}{D && <D key={s.modal} />}{drop && <div class="dropping">Drop to add it</div>}{s.toast && <div class="toast" role="status"><span>{s.toast.text}</span>{s.toast.action && <button type="button" onClick={() => { s.toast.action[1](); set({ toast: null }); }}>{s.toast.action[0]}</button>}</div>}</>;
 }
 render(<App />, document.getElementById('app'));
-if (new URLSearchParams(location.search).has('test')) window.__studio = { S };
+if (new URLSearchParams(location.search).has('test')) { window.__studio = { S }; window.__set = set; }

@@ -52,3 +52,7 @@ export function rename(items, selected, rule, date) {
   const u = uniqueNames(names, items.filter((i) => !selected.has(i.id)).map((i) => i.name));
   return chosen.map((it, i) => [it.id, u[i]]);
 }
+
+// "coffee-bold" reads better as "Coffee" when it stands for an app.
+export const nice = (n) => { const t = n.replace(/[-_]+/g, ' ').replace(/ (bold|fill|filled|outline|outlined|line|linear|solid|regular|light|thin|duotone|rounded|sharp|twotone|\d+)\b/gi, '').trim() || n; return t[0].toUpperCase() + t.slice(1); };
+export const slug = (n) => nice(n).toLowerCase().replace(/ /g, '-');

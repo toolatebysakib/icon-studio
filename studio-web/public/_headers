@@ -1,0 +1,26 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Access-Control-Allow-Origin: *
+/library/*
+  Cache-Control: public, max-age=86400
+/art/*
+  Cache-Control: public, max-age=2592000
+/app-assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/pkg/*
+  Cache-Control: no-cache
+/*.wasm
+  Content-Type: application/wasm
+
+/library/catalog.json
+  Cache-Control: no-cache
+/library/index.json.gz
+  Cache-Control: no-cache
+/app-release.json
+  Cache-Control: no-cache, no-store, must-revalidate
+/app/*
+  Cache-Control: public, max-age=31536000, immutable
+/app-release-v2.json
+  Cache-Control: no-cache, no-store, must-revalidate

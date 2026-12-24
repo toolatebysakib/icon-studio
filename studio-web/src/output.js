@@ -1,5 +1,5 @@
 // Turns icons into files, then opens each file again and compares it with the preview.
-import { zipSync, strToU8 } from 'fflate';
+import { zipSync, zlibSync, strToU8 } from 'fflate';
 import { build } from './render.js';
 import { dataUrl } from './svg.js';
 import { image, canvas, pixelLum } from './measure.js';
@@ -71,7 +71,25 @@ export const PACKS = {
     const mac = async (s) => { const c = canvas(s), q = Math.round(s * 0.8047), a = Math.round((s - q) / 2); c.getContext('2d').drawImage(await draw(it, q, flat), a, a); return bytes(await blobOf(c)); };
     return { 'app.ico': ico(await Promise.all([16, 24, 32, 48, 64, 128, 256].map(async (s) => [s, await P(it, s, flat)]))), 'app.icns': icns(await Promise.all([['icp4', 16], ['icp5', 32], ['ic11', 32], ['ic12', 64], ['ic07', 128], ['ic13', 256], ['ic08', 256], ['ic14', 512], ['ic09', 512], ['ic10', 1024]].map(async ([t, s]) => [t, await mac(s)]))) }; } },
 };
-async function opaquePng(it, s) { const c = canvas(s), x = c.getContext('2d'); x.fillStyle = themeOf(it); x.fillRect(0, 0, s, s); x.drawImage(await draw(it, s, square), 0, 0); return bytes(await blobOf(c)); }
+async function opaquePng(it, s) { const c = canvas(s), x = c.getContext('2d'); x.fillStyle = themeOf(it); x.fillRect(0, 0, s, s); x.drawImage(await draw(it, s, square), 0, 0); return rgbPng(x.getImageData(0, 0, s, s).data, s); }
 export const zip = (f) => zipSync(f, { level: 0 });
-export async function checkFiles(files) { let n = 0; for (const [k, b] of Object.entries(files)) if (k.endsWith('.png')) { const u = URL.createObjectURL(new Blob([b])); try { const i = await image(u); if (!i.width) throw 0; n++; } catch { throw Error(`${k} did not open after it was made`); } finally { URL.revokeObjectURL(u); } } return n; }
+// The pictures inside an .ico or .icns file, so they are checked too.
+function inside(k, b) {
+  const v = new DataView(b.buffer, b.byteOffset, b.length), l = [];
+  if (k.endsWith('.ico')) for (let i = 0; i < v.getUint16(4, true); i++) { const at = v.getUint32(18 + i * 16, true); l.push([k, b.slice(at, at + v.getUint32(14 + i * 16, true))]); }
+  if (k.endsWith('.icns')) for (let at = 8; at < b.length; at += v.getUint32(at + 4)) l.push([k, b.slice(at + 8, at + v.getUint32(at + 4))]);
+  return k.endsWith('.png') ? [[k, b]] : l;
+}
+export async function checkFiles(files) { let n = 0; for (const [k, b] of Object.entries(files).flatMap(([k, b]) => inside(k, b))) { const u = URL.createObjectURL(new Blob([b])); try { const i = await image(u); if (!i.width) throw 0; n++; } catch { throw Error(`${k} did not open after it was made`); } finally { URL.revokeObjectURL(u); } } return n; }
 export { build };
+
+// The App Store refuses a PNG that has an alpha channel at all, and canvases always write one.
+const CRC = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n; });
+function rgbPng(d, s) {
+  const raw = new Uint8Array(s * (s * 3 + 1)); let o = 0;
+  for (let y = 0; y < s; y++) { raw[o++] = 1; for (let x = 0; x < s; x++) for (let k = 0; k < 3; k++) { const i = (y * s + x) * 4 + k; raw[o++] = d[i] - (x ? d[i - 4] : 0); } }
+  const chunk = (t, b) => { const c = new Uint8Array(b.length + 12), v = new DataView(c.buffer); v.setUint32(0, b.length); c.set(strToU8(t), 4); c.set(b, 8); let r = ~0; for (let i = 4; i < b.length + 8; i++) r = CRC[(r ^ c[i]) & 255] ^ (r >>> 8); v.setUint32(b.length + 8, ~r); return c; };
+  const head = new Uint8Array(13), v = new DataView(head.buffer); v.setUint32(0, s); v.setUint32(4, s); head[8] = 8; head[9] = 2;
+  const parts = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('sRGB', new Uint8Array(1)), chunk('IDAT', zlibSync(raw, { level: 8 })), chunk('IEND', new Uint8Array(0))];
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out;
+}

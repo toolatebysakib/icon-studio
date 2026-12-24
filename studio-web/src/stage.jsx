@@ -6,6 +6,7 @@ import { build } from './render.js';
 import { dataUrl } from './svg.js';
 import { Btn, Icon, Tile, useLater } from './ui.jsx';
 import { mix } from './color.js';
+import { nice } from './style.js';
 
 const near = (v, t, d) => Math.abs(v - t) < d;
 export function Canvas({ phone }) {
@@ -54,13 +55,13 @@ export function Canvas({ phone }) {
 }
 
 // Neutral stand-ins for the icons around yours. Plain shapes, not real apps.
-const Others = ({ n, px }) => <>{[...Array(n)].map((_, i) => <span class="other" style={`--h:${(i * 67) % 360};width:${px}px;height:${px}px`} />)}</>;
+const Others = ({ n, px, from = 0 }) => <>{[...Array(n)].map((_, i) => <span class="other" data-k={(i + from) % 5} style={`width:${px}px;height:${px}px`} />)}</>;
 export function Scene({ name }) {
-  useStore(); const it = useLater(item(), 60) || item(), s = it.style, label = it.name.replace(/[-_]/g, ' ');
+  useStore(); const it = useLater(item(), 60) || item(), s = it.style, label = nice(it.name);
   if (name === 'phone') { const [bg] = [`linear-gradient(170deg, ${mix(s.bgColor1, '#dfe7ea', 0.72)}, ${mix(s.bgColor2, '#52656e', 0.7)})`];
-    return <div class="scene"><div class="phone" style={{ background: bg }}><div class="status"><span>10:24</span><i /></div><div class="apps">{[...Array(12)].map((_, i) => <div class="app">{i === 5 ? <Tile it={it} px={56} /> : <Others n={1} px={56} />}<span>{i === 5 ? label.slice(0, 12) : ''}</span></div>)}</div><div class="shelf"><Others n={1} px={56} /><Tile it={it} px={56} /><Others n={2} px={56} /></div></div>
+    return <div class="scene"><div class="phone" style={{ background: bg }}><div class="status"><span>10:24</span><i /></div><div class="apps">{[...Array(12)].map((_, i) => <div class="app">{i === 5 ? <Tile it={it} px={56} /> : <Others n={1} px={56} from={i * 3} />}<span>{i === 5 ? label.slice(0, 12) : ''}</span></div>)}</div><div class="shelf"><Others n={1} px={56} /><Tile it={it} px={56} /><Others n={2} px={56} from={3} /></div></div>
       <div class="notes"><div class="notice"><Tile it={it} px={40} /><div><b>{label}</b><p>This is how a notification looks.</p></div><small>now</small></div><div class="notice row2"><Tile it={it} px={28} /><p>Settings list, 28 px</p></div></div></div>; }
-  if (name === 'dock') return <div class="scene col">{[['light', '#e8edef'], ['dark', '#22282b']].map(([k, c]) => <div class={`desk ${k}`} style={{ background: `linear-gradient(160deg, ${mix(c, s.bgColor1, 0.22)}, ${mix(c, s.bgColor2, 0.12)})` }}><div class="dock"><Others n={2} px={54} /><Tile it={it} px={54} /><Others n={3} px={54} /></div></div>)}</div>;
+  if (name === 'dock') return <div class="scene col">{[['light', '#e8edef'], ['dark', '#22282b']].map(([k, c]) => <div class={`desk ${k}`} style={{ background: `linear-gradient(160deg, ${mix(c, s.bgColor1, 0.22)}, ${mix(c, s.bgColor2, 0.12)})` }}><div class="dock"><Others n={2} px={54} /><Tile it={it} px={54} /><Others n={3} px={54} from={2} /></div></div>)}</div>;
   if (name === 'browser') return <div class="scene col">{['light', 'dark'].map((k) => <div class={`win ${k}`}><div class="tabs"><div class="tab"><Tile it={it} px={16} /><span>{label}</span><Icon n="close" s={14} /></div><div class="tab off"><i /><span>New tab</span></div></div><div class="bar"><i /><span>{label.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'yoursite'}.example</span></div><div class="page"><Tile it={it} px={32} /><div><b>{label}</b><small>Bookmark and search result, 32 px</small></div></div></div>)}</div>;
   return <div class="scene sizes">{[256, 128, 64, 48, 32, 16].map((n) => <figure><Tile it={it} px={n} /><figcaption>{n}</figcaption></figure>)}</div>;
 }

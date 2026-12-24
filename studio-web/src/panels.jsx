@@ -3,6 +3,7 @@ import { S, useStore, item, style, set, say, undo, setLooks } from './store.js';
 import { wear, setRemoval, refit, recentre, resetStyle, saveLooks, pickFiles } from './actions.js';
 import { applyLook } from './style.js';
 import { forIcon, LOOKS, PALETTES } from './looks.js';
+import { shift } from './color.js';
 import { isColourful, isLine } from './svg.js';
 import { Btn, Choice, Colour, Icon, Seg, Slider, Switch, Tile, useLater } from './ui.jsx';
 
@@ -12,7 +13,7 @@ const Swatches = ({ onPick, value }) => <div class="swatches" role="group" aria-
 export function Background() {
   const it = useLater(item()) || item(), s = item().style, C = (p) => ({ it, patch: p }), t = s.bgType;
   return <Group title="Background" more={<><Switch label="Grain" on={s.enableGrain} onChange={(v) => style({ enableGrain: v, grainAmount: s.grainAmount || 10 })} />{s.enableGrain && <Slider k="grainAmount" label="Grain amount" min={0} max={50} value={s.grainAmount} />}<Switch label="Dark edges" on={s.enableVignette} onChange={(v) => style({ enableVignette: v })} /></>}>
-    <div class="choices">{[['solid', 'Plain'], ['gradient', 'Fade'], ['radial', 'Lamp'], ['mesh', 'Blend'], ['transparent', 'None']].map(([v, l]) => <Choice {...C({ bgType: v })} label={l} on={t === v} />)}</div>
+    <div class="choices">{[['solid', 'Plain'], ['gradient', 'Fade'], ['radial', 'Lamp'], ['mesh', 'Blend'], ['transparent', 'None']].map(([v, l]) => <Choice {...C(v === 'mesh' && t !== v ? { bgType: v, bgColor3: shift(s.bgColor2, -0.04, 1, 40) } : { bgType: v })} label={l} on={t === v} />)}</div>
     {t !== 'transparent' && <><Swatches value={s.bgColor1} onPick={(a, b) => style({ bgColor1: a, bgColor2: b })} />
       <div class="colours"><Colour k="bgColor1" label={t === 'solid' ? 'Colour' : 'First'} value={s.bgColor1} />{t !== 'solid' && <Colour k="bgColor2" label="Second" value={s.bgColor2} />}{t === 'mesh' && <Colour k="bgColor3" label="Third" value={s.bgColor3} />}</div>
       {t === 'gradient' && <Slider k="bgAngle" label="Direction" min={0} max={360} unit="°" zero={170} value={((s.bgAngle % 360) + 360) % 360} />}
@@ -42,7 +43,7 @@ export function Symbol() {
 }
 export function Light() {
   const it = useLater(item()) || item(), s = item().style, T = ({ k, l }) => <Choice it={it} patch={{ [k]: true }} label={l} on={s[k]} onPick={() => style({ [k]: !s[k] })} />;
-  return <Group title="Light on the tile"><div class="choices"><T k="enableInnerLight" l="Bright edge" /><T k="enableBevel" l="Bevel" /><T k="enableAmbientLight" l="Window light" /><T k="enableClassicSweep" l="Gloss" /><T k="enableGlyphShadow" l="Symbol shadow" /></div>
+  return <Group title="Light on the tile"><div class="choices"><T k="enableInnerLight" l="Bright edge" /><T k="enableBevel" l="Bevel" /><T k="enableAmbientLight" l="Window light" /><T k="enableClassicSweep" l="Gloss" /><T k="enableGlyphShadow" l="Shadow" /></div>
     <Switch label="Shadow under the tile" on={s.enableShadow} onChange={(v) => style({ enableShadow: v })} />{s.enableShadow && <Slider k="shadowStrength" label="Shadow strength" min={0} max={100} zero={26} value={s.shadowStrength} />}
     <Btn class="line wide" i="reset" onClick={resetStyle}>Reset the style</Btn></Group>;
 }

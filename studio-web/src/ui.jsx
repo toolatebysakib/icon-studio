@@ -11,15 +11,15 @@ export const Mark = ({ s = 28 }) => <svg width={s} height={s} viewBox="0 0 32 32
 export const Btn = ({ i, label, small, children, class: c = '', ...p }) => <button type="button" class={`b ${c}`} aria-label={children ? undefined : label} title={small || !children ? label : undefined} {...p}>{i && <Icon n={i} />}{children && <span>{children}</span>}</button>;
 
 // Renders an icon as a picture. `px` is how large it is drawn; the picture itself is always vector.
-export function Tile({ it, px = 128, frame = 'flat', alt = '', class: c, ...o }) {
+export function Tile({ it, px = 128, frame = 'flat', alt = '', class: c, clear, ...o }) {
   const [, again] = useState(0); const src = dataUrl(build(px > 256 ? it : light(it, () => again((n) => n + 1)), { size: px, frame, ...o }));
-  return <img class={c} src={src} alt={alt} width={px} height={px} draggable={false} decoding="async" />;
+  return <img class={c} data-clear={clear ? '' : undefined} src={src} alt={alt} width={px} height={px} draggable={false} decoding="async" />;
 }
 export const Seg = ({ value, options, onChange, label }) => <div class="seg" role="group" aria-label={label}>{options.map(([v, t, i]) => <button type="button" key={v} aria-pressed={v === value} onClick={() => onChange(v)}>{i && <Icon n={i} s={18} />}<span>{t}</span></button>)}</div>;
 
 // A choice shown on the person's own icon.
 export function Choice({ it, label, on, patch, onPick, bare }) {
-  return <button type="button" class="choice" aria-pressed={!!on} onClick={onPick || (() => style(patch))}><Tile it={{ ...it, style: { ...it.style, ...patch } }} px={112} glyphOnly={bare} /><span>{label}</span></button>;
+  return <button type="button" class="choice" aria-pressed={!!on} onClick={onPick || (() => style(patch))}><Tile it={{ ...it, style: { ...it.style, ...patch } }} px={112} glyphOnly={bare} clear={(patch.bgType || it.style.bgType) === 'transparent'} /><span>{label}</span></button>;
 }
 export function Slider({ k, label, min, max, step = 1, unit = '', value, zero, show, to = (v) => ({ [k]: v }) }) {
   const at = ((value - min) / (max - min)) * 100, z = zero == null ? 0 : ((zero - min) / (max - min)) * 100, id = 'r-' + k;
